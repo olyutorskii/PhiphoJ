@@ -379,6 +379,17 @@ public abstract class AbstractRingBuf {
     }
 
     /**
+     * Advance a raw index without changing the buffer.
+     *
+     * @param rawIdx current raw index
+     * @return next raw index, wrapping to zero at capacity
+     */
+    final int nextRawIdx(int rawIdx) {
+        int next = rawIdx + 1;
+        return next == this.capacity ? 0 : next;
+    }
+
+    /**
      * Return tail raw index.
      *
      * @return raw index

@@ -195,21 +195,22 @@ public class RingBufDouble extends AbstractRingBuf implements Iterable<Double> {
 
         RingBufDouble othr = (RingBufDouble) o;
 
-        if (size() != othr.size()) return false;
+        int length = size();
+        if (length != othr.size()) return false;
 
-        PrimitiveIterator.OfInt thisIt =      rawIdxIterator();
-        PrimitiveIterator.OfInt othrIt = othr.rawIdxIterator();
+        int thisRawIdx = getHeadRawIdx();
+        int othrRawIdx = othr.getHeadRawIdx();
 
-        while (thisIt.hasNext()) {
-            int thisRawIdx = thisIt.nextInt();
-            int othrRawIdx = othrIt.nextInt();
+        for (int i = 0; i < length; i++) {
             double thisVal = this.rawbuf[thisRawIdx];
             double othrVal = othr.rawbuf[othrRawIdx];
             long thisLval = Double.doubleToLongBits(thisVal);
             long othrLval = Double.doubleToLongBits(othrVal);
             if (thisLval != othrLval) return false;
+
+            thisRawIdx = nextRawIdx(thisRawIdx);
+            othrRawIdx = othr.nextRawIdx(othrRawIdx);
         }
-        assert !(thisIt.hasNext() || othrIt.hasNext());
 
         return true;
     }

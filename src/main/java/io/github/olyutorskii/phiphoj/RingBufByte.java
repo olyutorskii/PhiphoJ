@@ -188,19 +188,20 @@ public class RingBufByte extends AbstractRingBuf implements Iterable<Byte> {
 
         RingBufByte othr = (RingBufByte) o;
 
-        if (size() != othr.size()) return false;
+        int length = size();
+        if (length != othr.size()) return false;
 
-        PrimitiveIterator.OfInt thisIt =      rawIdxIterator();
-        PrimitiveIterator.OfInt othrIt = othr.rawIdxIterator();
+        int thisRawIdx = getHeadRawIdx();
+        int othrRawIdx = othr.getHeadRawIdx();
 
-        while (thisIt.hasNext()) {
-            int thisRawIdx = thisIt.nextInt();
-            int othrRawIdx = othrIt.nextInt();
+        for (int i = 0; i < length; i++) {
             byte thisVal = this.rawbuf[thisRawIdx];
             byte othrVal = othr.rawbuf[othrRawIdx];
             if (thisVal != othrVal) return false;
+
+            thisRawIdx = nextRawIdx(thisRawIdx);
+            othrRawIdx = othr.nextRawIdx(othrRawIdx);
         }
-        assert !(thisIt.hasNext() || othrIt.hasNext());
 
         return true;
     }

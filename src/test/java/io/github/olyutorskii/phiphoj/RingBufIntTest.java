@@ -502,6 +502,33 @@ public class RingBufIntTest {
     }
 
     /**
+     * Compare contents that wrap at different positions without creating iterators.
+     */
+    @Test
+    public void testEqualsWithoutIterators() {
+        RingBufInt rb1 = new RingBufInt(4) {
+            @Override
+            protected PrimitiveIterator.OfInt rawIdxIterator() {
+                throw new AssertionError("equals should not create an iterator");
+            }
+        };
+        rb1.pushTail(0, 0, 0, 1);
+        rb1.chopHead(3);
+        rb1.pushTail(2, 3, 4);
+
+        RingBufInt rb2 = new RingBufInt(5);
+        rb2.pushTail(0, 0, 1, 2, 3);
+        rb2.chopHead(2);
+        rb2.pushTail(4);
+
+        assertTrue(rb1.equals(rb2));
+        assertTrue(rb2.equals(rb1));
+        rb2.chopHead();
+        rb2.pushTail(5);
+        assertFalse(rb1.equals(rb2));
+    }
+
+    /**
      * Test of pushTail method, of class RingBufInt.
      */
     @Test
