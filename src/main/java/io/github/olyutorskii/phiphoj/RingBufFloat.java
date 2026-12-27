@@ -194,21 +194,22 @@ public class RingBufFloat extends AbstractRingBuf implements Iterable<Float> {
 
         RingBufFloat othr = (RingBufFloat) o;
 
-        if (size() != othr.size()) return false;
+        int length = size();
+        if (length != othr.size()) return false;
 
-        PrimitiveIterator.OfInt thisIt =      rawIdxIterator();
-        PrimitiveIterator.OfInt othrIt = othr.rawIdxIterator();
+        int thisRawIdx = getHeadRawIdx();
+        int othrRawIdx = othr.getHeadRawIdx();
 
-        while (thisIt.hasNext()) {
-            int thisRawIdx = thisIt.nextInt();
-            int othrRawIdx = othrIt.nextInt();
+        for (int i = 0; i < length; i++) {
             float thisVal = this.rawbuf[thisRawIdx];
             float othrVal = othr.rawbuf[othrRawIdx];
             int thisIval = Float.floatToIntBits(thisVal);
             int othrIval = Float.floatToIntBits(othrVal);
             if (thisIval != othrIval) return false;
+
+            thisRawIdx = nextRawIdx(thisRawIdx);
+            othrRawIdx = othr.nextRawIdx(othrRawIdx);
         }
-        assert !(thisIt.hasNext() || othrIt.hasNext());
 
         return true;
     }
